@@ -31,7 +31,7 @@
 
 html {
   -webkit-text-size-adjust: 100%;
-  scroll-padding-top: var(--nav);
+  scroll-padding-top: calc(var(--nav) + 8px);
 }
 
 body {

@@ -8,7 +8,7 @@ interface Props {
 const { prompt: p } = Astro.props;
 
 // 긴 글을 붙여 넣는 자리. 줄바꿈을 받고, 이름이 같아도 따로 채움
-const LONG = ['붙여넣기', '요구사항', '스펙 파일'];
+const LONG = ['여기에 붙여 넣기', '한두 문장으로 설명'];
 
 const lines = texts[p.slug].split('\n').map((line, i, all) => {
   const marker = line.match(/^(?:\d+\.|-) /)?.[0] ?? '';
@@ -25,7 +25,7 @@ const lines = texts[p.slug].split('\n').map((line, i, all) => {
   <div class="head">
     <h3 id={`${p.slug}-name`}>{p.name}<a class="self" href={`#${p.slug}`} aria-label={`${p.name} 바로 가는 링크`}>#</a></h3>
     <dl>
-      <dt>언제</dt>
+      <dt>이럴 때 쓰세요</dt>
       <dd>{p.when}</dd>
     </dl>
   </div>
@@ -48,29 +48,31 @@ const lines = texts[p.slug].split('\n').map((line, i, all) => {
 
   <dl class="notes">
     <div>
-      <dt>왜</dt>
+      <dt>이렇게 쓰는 이유</dt>
       <dd>{p.why}</dd>
     </div>
     {p.caution && (
       <div>
-        <dt>주의</dt>
+        <dt>주의할 점</dt>
         <dd>{p.caution}</dd>
       </div>
     )}
-    <div>
-      <dt>출처</dt>
-      <dd>
-        {p.source}
-        {p.original && (
-          <span class="original">
-            <span class="quote" lang="en">“{p.original.text}”</span>
-            {p.original.by.url
-              ? <a href={p.original.by.url}>{p.original.by.name}, {p.original.by.date}</a>
-              : <span>{p.original.by.name}, {p.original.by.date}</span>}
-          </span>
-        )}
-      </dd>
-    </div>
+    {p.source && (
+      <div>
+        <dt>출처</dt>
+        <dd>
+          {p.source}
+          {p.original && (
+            <span class="original">
+              <span class="quote" lang="en">“{p.original.text}”</span>
+              {p.original.by.url
+                ? <a href={p.original.by.url}>{p.original.by.name}, {p.original.by.date}</a>
+                : <span>{p.original.by.name}, {p.original.by.date}</span>}
+            </span>
+          )}
+        </dd>
+      </div>
+    )}
   </dl>
 </article>
 
@@ -168,13 +170,13 @@ const lines = texts[p.slug].split('\n').map((line, i, all) => {
         manual.focus();
         manual.select();
         said.textContent = '';
-        status.textContent = '이 브라우저에서는 자동 복사가 막혀 있습니다. 아래에 선택해 둔 글을 직접 복사하세요.';
+        status.textContent = '이 브라우저에서는 자동으로 복사할 수 없습니다. 아래에 선택된 글을 직접 복사해 주세요.';
         return;
       }
       button.focus({ preventScroll: true });
       const left = slots.filter((s) => !s.input.value).length;
       said.textContent = '복사했습니다. ';
-      status.textContent = left ? `바꾸지 않은 { } 자리가 ${left}곳 있습니다.` : '이제 붙여 넣으세요.';
+      status.textContent = left ? `아직 바꾸지 않은 { } 부분이 ${left}곳 있습니다.` : '이제 AI 도구에 붙여 넣으세요.';
       label.textContent = '복사했습니다';
       button.classList.add('done');
       timer = window.setTimeout(reset, 2400);
@@ -217,12 +219,6 @@ const lines = texts[p.slug].split('\n').map((line, i, all) => {
   }
   .head dl {
     margin-top: 12px;
-  }
-  dl > div,
-  .head dl {
-    display: grid;
-    grid-template-columns: 2.6em 1fr;
-    gap: 0 8px;
   }
   dt {
     font-weight: 750;
@@ -425,6 +421,9 @@ const lines = texts[p.slug].split('\n').map((line, i, all) => {
     }
   }
   @media (min-width: 900px) {
+    h3 {
+      font-size: clamp(27px, 2.85vw, 36px);
+    }
     .prompt {
       grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
       grid-template-rows: auto 1fr;
