@@ -30,7 +30,8 @@ export const groups: Group[] = [
         when: '느린 함수, 느린 화면, 오래 걸리는 빌드',
         why: '"빠르게"는 한 줄 고치고 끝나기 쉽다. "100배"는 구조부터 다시 보게 한다.',
         caution: '100배는 방향이지 합격선이 아니다. 이미 빠른 코드라면 몇 배에서 멈추는 게 정상이다.',
-        source: '직접 쓴 것',
+        source: '직접 쓴 것, 첫 문장은 poteto 글에서',
+        original: { text: 'make this 100x faster', by: delusional },
       },
       {
         slug: 'half-the-code',
@@ -139,7 +140,7 @@ export const groups: Group[] = [
         name: '나는 1등을 할 건데',
         when: '발표, 제안, 공모전',
         why: '"발표 자료 만들어 줘"는 요약이 나온다. 기준표를 주면 점수를 받으러 간다.',
-        caution: '마지막 줄이 없으면 있지도 않은 시장 규모와 기술이 들어간다. 우리는 겪었다.',
+        caution: '"내가 준 자료에 있는 것만"이라는 조건을 빼면 있지도 않은 시장 규모와 기술이 들어간다. 우리는 겪었다.',
         source: '새로 씀 (해커톤 발표 자료를 만든 방식)',
       },
     ],
