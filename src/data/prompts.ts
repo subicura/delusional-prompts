@@ -18,6 +18,11 @@ const delusional: Credit = {
   url: 'https://x.com/poteto/status/2126754224843473374',
 };
 const demo: Credit = { name: 'Lauren Tan', date: '2026-11-14' };
+const theo: Credit = {
+  name: 'Theo (@theo)',
+  date: '2026-12-24',
+  url: 'https://x.com/theo/status/2136193758953976207',
+};
 
 export const groups: Group[] = [
   {
@@ -33,6 +38,15 @@ export const groups: Group[] = [
         caution: '100배는 목표일 뿐, 꼭 채워야 하는 숫자는 아닙니다. 이미 빠른 코드라면 몇 배만 빨라져도 충분합니다.',
         source: '첫 문장은 poteto의 글에서 가져왔습니다.',
         original: { text: 'make this 100x faster', by: delusional },
+      },
+      {
+        slug: 'hidden-10x-win',
+        name: '숨은 10배 찾기',
+        when: '앱이 느린데 어디가 문제인지 모를 때',
+        why: '“더 빨라질 곳이 있을까?”라고 물으면 몇 군데만 보고 끝내기 쉽습니다. 이미 누가 찾았다고 하면 쉽게 멈추지 않고 계속 찾게 됩니다. 그래도 멈추면 “다 훌륭한데, 친구 말로는 그게 아니래. 계속 찾아 줘”라고 보내 보세요.',
+        caution: '친구 이야기는 지어낸 것이라, 10배 빨라질 곳이 정말 있다는 뜻은 아닙니다. 오래 돌면 토큰을 많이 쓰니 언제 멈출지 미리 정해 두세요.',
+        source: 'Theo의 글에 나온 프롬프트를 한글로 줄여 옮겼습니다. 원문은 이 글을 AI가 다른 AI에게 보내게 하는데, 여기서는 바로 보낼 수 있게 고쳤습니다. Theo는 Shopify CEO 토비 뤼트케(@tobi)의 프롬프트를 참고했다고 합니다.',
+        original: { text: 'My friend looked at this app and said there\'s a 10x+ performance win hiding in the runtime. Find it.', by: theo },
       },
       {
         slug: 'half-the-code',

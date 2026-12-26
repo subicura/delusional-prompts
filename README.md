@@ -1,6 +1,6 @@
 # 망상적 프롬프트
 
-그대로 복사해 쓰는 한글 프롬프트 11개를 모은 한 장짜리 사이트. { } 자리는 페이지에서 바로 고칠 수 있고, 고친 그대로 복사됨.
+그대로 복사해 쓰는 한글 프롬프트 12개를 모은 한 장짜리 사이트. { } 자리는 페이지에서 바로 고칠 수 있고, 고친 그대로 복사됨.
 
 https://subicura.com/delusional-prompts/
 
@@ -38,7 +38,7 @@ Node 24(`.tool-versions`).
 1. `src/prompts/<slug>.txt`에 프롬프트
 2. `src/data/prompts.ts`에 항목. `slug`가 주소의 `#slug`가 됨
 3. 긴 글을 붙여 넣는 자리면 `Prompt.astro`의 `LONG`에 이름 추가
-4. 개수가 바뀌면 `index.astro`와 `scripts/og.html`의 "11개"도 고침
+4. 개수가 바뀌면 `index.astro`와 `scripts/og.html`의 "12개"도 고침
 
 ```sh
 python3 scripts/make-font.py   # 필요: fonttools, brotli

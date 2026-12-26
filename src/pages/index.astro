@@ -7,7 +7,7 @@ import { groups } from '../data/prompts';
 const starts = groups.map((_, i) => 1 + groups.slice(0, i).reduce((n, g) => n + g.prompts.length, 0));
 ---
 
-<Base title="망상적 프롬프트" description="목표는 크게 잡고, 결과는 꼼꼼하게 확인합니다. 그대로 복사해서 쓰는 한글 프롬프트 11개를 모았습니다.">
+<Base title="망상적 프롬프트" description="목표는 크게 잡고, 결과는 꼼꼼하게 확인합니다. 그대로 복사해서 쓰는 한글 프롬프트 12개를 모았습니다.">
   <Header slot="header" />
 
   <section class="hero wrap">
@@ -15,7 +15,7 @@ const starts = groups.map((_, i) => 1 + groups.slice(0, i).reduce((n, g) => n + 
     <div class="intro">
       <div>
         <p class="line">목표는 크게 잡고,<br />결과는 꼼꼼하게 확인합니다</p>
-        <p class="sub">“빠르게” 대신 “100배 빠르게”라고 말해 보세요. 그대로 복사해서 쓰는 한글 프롬프트 11개를 모았습니다.</p>
+        <p class="sub">“빠르게” 대신 “100배 빠르게”라고 말해 보세요. 그대로 복사해서 쓰는 한글 프롬프트 12개를 모았습니다.</p>
       </div>
       <div class="how">
         <h2>이렇게 사용하세요</h2>
@@ -29,7 +29,7 @@ const starts = groups.map((_, i) => 1 + groups.slice(0, i).reduce((n, g) => n + 
     </div>
   </section>
 
-  <nav class="index wrap" aria-label="프롬프트 11개">
+  <nav class="index wrap" aria-label="프롬프트 12개">
     {groups.map((g, i) => (
       <div>
         <p><a href={`#${g.id}`}>{g.name}</a></p>
