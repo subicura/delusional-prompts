@@ -1,0 +1,453 @@
+---
+import { texts, type Prompt } from '../data/prompts';
+
+interface Props {
+  prompt: Prompt;
+}
+
+const { prompt: p } = Astro.props;
+
+// 긴 글을 붙여 넣는 자리. 줄바꿈을 받고, 이름이 같아도 따로 채움
+const LONG = ['붙여넣기', '요구사항', '스펙 파일'];
+
+const lines = texts[p.slug].split('\n').map((line, i, all) => {
+  const marker = line.match(/^(?:\d+\.|-) /)?.[0] ?? '';
+  const heading = line.match(/^\[(.+?)\]/)?.[1];
+  const parts = line.slice(marker.length).split(/(\{[^{}]+\})/).filter(Boolean).map((text) => {
+    const name = text.match(/^\{(.+)\}$/)?.[1];
+    return name ? { text, name, long: LONG.includes(name), label: heading ? `${heading} ${name}` : name } : { text };
+  });
+  return { marker, parts, end: i < all.length - 1 ? '\n' : '' };
+});
+---
+
+<article class="prompt" id={p.slug} aria-labelledby={`${p.slug}-name`}>
+  <div class="head">
+    <h3 id={`${p.slug}-name`}>{p.name}<a class="self" href={`#${p.slug}`} aria-label={`${p.name} 바로 가는 링크`}>#</a></h3>
+    <dl>
+      <dt>언제</dt>
+      <dd>{p.when}</dd>
+    </dl>
+  </div>
+
+  <div class="pane" data-pane role="group" aria-label={`${p.name} 프롬프트`}>
+    {/* pre 안의 글자(textContent)가 곧 복사할 글. 태그 사이에 공백이나 줄바꿈을 넣지 않음 */}
+    <pre data-text>{lines.map((l) => <span class:list={['ln', l.marker && (l.marker === '- ' ? 'dash' : 'num')]}>{l.marker && <span class="mk">{l.marker}</span>}{l.parts.map((s) => s.name ? <span class:list={['slot', s.long && 'long']} data-slot={s.name}><span class="slot-text" aria-hidden="true">{s.text}</span><textarea rows="1" placeholder={s.text} aria-label={s.label} autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint={s.long ? undefined : 'next'}></textarea></span> : s.text)}{l.end}</span>)}</pre>
+    <div class="actions">
+      <button type="button" data-copy>
+        <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <g class="i-copy"><rect x="7" y="7" width="10" height="10" rx="2" /><path d="M13 4.5V4a1.5 1.5 0 0 0-1.5-1.5H4.5A1.5 1.5 0 0 0 3 4v7a1.5 1.5 0 0 0 1.5 1.5" /></g>
+          <path class="i-done" d="M3.5 10.5l4.5 4.5 9-10" />
+        </svg>
+        <span data-label>프롬프트 복사</span>
+      </button>
+      <p class="status" role="status"><span class="visually-hidden" data-said></span><span data-status></span></p>
+    </div>
+    <textarea class="manual" data-manual readonly hidden aria-label={`${p.name} 프롬프트 전체, 직접 복사용`}></textarea>
+  </div>
+
+  <dl class="notes">
+    <div>
+      <dt>왜</dt>
+      <dd>{p.why}</dd>
+    </div>
+    {p.caution && (
+      <div>
+        <dt>주의</dt>
+        <dd>{p.caution}</dd>
+      </div>
+    )}
+    <div>
+      <dt>출처</dt>
+      <dd>
+        {p.source}
+        {p.original && (
+          <span class="original">
+            <span class="quote" lang="en">“{p.original.text}”</span>
+            {p.original.by.url
+              ? <a href={p.original.by.url}>{p.original.by.name}, {p.original.by.date}</a>
+              : <span>{p.original.by.name}, {p.original.by.date}</span>}
+          </span>
+        )}
+      </dd>
+    </div>
+  </dl>
+</article>
+
+<script>
+  const copyByCommand = (text: string) => {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.readOnly = true;
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
+    document.body.append(ta);
+    ta.focus({ preventScroll: true });
+    ta.setSelectionRange(0, text.length);
+    let ok = false;
+    try {
+      ok = document.execCommand('copy');
+    } catch {}
+    ta.remove();
+    return ok;
+  };
+
+  const copyText = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      return copyByCommand(text);
+    }
+  };
+
+  // 글을 직접 선택해 복사할 때도 자리의 글자가 한 번씩만 들어가게 함
+  document.addEventListener('copy', (e) => {
+    const sel = getSelection();
+    if (!sel || sel.isCollapsed || !e.clipboardData || e.target instanceof HTMLTextAreaElement) return;
+    const range = sel.getRangeAt(0);
+    const at = range.commonAncestorContainer;
+    if (!(at instanceof Element ? at : at.parentElement)?.closest('[data-text]')) return;
+    e.clipboardData.setData('text/plain', range.cloneContents().textContent ?? '');
+    e.preventDefault();
+  });
+
+  document.querySelectorAll<HTMLElement>('[data-pane]').forEach((pane) => {
+    const pre = pane.querySelector<HTMLElement>('[data-text]')!;
+    const button = pane.querySelector<HTMLButtonElement>('[data-copy]')!;
+    const label = pane.querySelector<HTMLElement>('[data-label]')!;
+    const status = pane.querySelector<HTMLElement>('[data-status]')!;
+    const said = pane.querySelector<HTMLElement>('[data-said]')!;
+    const manual = pane.querySelector<HTMLTextAreaElement>('[data-manual]')!;
+    const slots = [...pane.querySelectorAll<HTMLElement>('[data-slot]')].map((el) => ({
+      el,
+      name: el.dataset.slot!,
+      long: el.classList.contains('long'),
+      text: el.querySelector<HTMLElement>('.slot-text')!,
+      input: el.querySelector('textarea')!,
+    }));
+    const idle = label.textContent!;
+    let timer = 0;
+
+    const show = (slot: (typeof slots)[number]) => {
+      slot.text.textContent = slot.input.value || `{${slot.name}}`;
+      slot.el.classList.toggle('filled', slot.input.value !== '');
+    };
+    const reset = () => {
+      clearTimeout(timer);
+      label.textContent = idle;
+      button.classList.remove('done');
+    };
+
+    slots.forEach((slot, i) => {
+      show(slot);
+      slot.input.addEventListener('input', () => {
+        const same = slot.long ? [slot] : slots.filter((s) => s.name === slot.name);
+        for (const s of same) {
+          if (s !== slot) s.input.value = slot.input.value;
+          show(s);
+        }
+        reset();
+        said.textContent = status.textContent = '';
+        manual.hidden = true;
+      });
+      // 짧은 자리에서 Enter는 다음 자리로. 한글 조합 중인 Enter와 Shift+Enter는 그대로 둠
+      slot.input.addEventListener('keydown', (e) => {
+        if (slot.long || e.key !== 'Enter' || e.shiftKey || e.isComposing || e.keyCode === 229) return;
+        e.preventDefault();
+        (slots[i + 1]?.input ?? button).focus();
+      });
+    });
+
+    button.addEventListener('click', async () => {
+      const text = pre.textContent!;
+      const ok = await copyText(text);
+      reset();
+      manual.hidden = ok;
+      if (!ok) {
+        manual.value = text;
+        manual.focus();
+        manual.select();
+        said.textContent = '';
+        status.textContent = '이 브라우저에서는 자동 복사가 막혀 있습니다. 아래에 선택해 둔 글을 직접 복사하세요.';
+        return;
+      }
+      button.focus({ preventScroll: true });
+      const left = slots.filter((s) => !s.input.value).length;
+      said.textContent = '복사했습니다. ';
+      status.textContent = left ? `바꾸지 않은 { } 자리가 ${left}곳 있습니다.` : '이제 붙여 넣으세요.';
+      label.textContent = '복사했습니다';
+      button.classList.add('done');
+      timer = window.setTimeout(reset, 2400);
+    });
+  });
+</script>
+
+<style>
+  .prompt {
+    display: grid;
+    gap: 20px;
+    padding: 40px 0 48px;
+  }
+  .prompt ~ .prompt {
+    border-top: 1px solid var(--line);
+  }
+  .head,
+  .pane,
+  .notes {
+    min-width: 0;
+  }
+  h3 {
+    font-size: clamp(28px, 7.6vw, 36px);
+    line-height: 1.2;
+  }
+  .self {
+    display: inline-block;
+    padding: 0 0.3em;
+    font-weight: 500;
+    color: #8f878e;
+    text-decoration: none;
+  }
+  .self:hover,
+  .self:focus-visible {
+    color: var(--accent-ink);
+  }
+  dl,
+  dd {
+    margin: 0;
+  }
+  .head dl {
+    margin-top: 12px;
+  }
+  dl > div,
+  .head dl {
+    display: grid;
+    grid-template-columns: 2.6em 1fr;
+    gap: 0 8px;
+  }
+  dt {
+    font-weight: 750;
+  }
+  dd {
+    color: var(--ink-2);
+  }
+  .notes {
+    display: grid;
+    gap: 14px;
+    align-content: start;
+  }
+  .original {
+    display: grid;
+    gap: 2px;
+    margin-top: 4px;
+  }
+  .quote {
+    color: var(--mute);
+  }
+
+  /* 프롬프트 */
+  .pane {
+    border-radius: 12px;
+    background: var(--night);
+    color: #efe8ee;
+    align-self: start;
+  }
+  pre {
+    margin: 0;
+    padding: 24px 22px 20px;
+    font-family: var(--sans);
+    font-size: 16.5px;
+    line-height: 1.75;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .ln {
+    display: block;
+    text-wrap-style: pretty;
+  }
+  .num {
+    --mk: 1.35em;
+  }
+  .dash {
+    --mk: 0.95em;
+  }
+  .num,
+  .dash {
+    padding-left: var(--mk);
+    text-indent: calc(var(--mk) * -1);
+  }
+  .mk {
+    display: inline-block;
+    width: var(--mk);
+    text-indent: 0;
+    color: #a395a1;
+  }
+
+  /* { } 자리: 투명한 글자가 크기를 정하고, 같은 자리에 겹친 textarea가 입력을 받음 */
+  .slot {
+    position: relative;
+    display: inline-block;
+    vertical-align: top;
+    max-width: 100%;
+    max-height: calc(1.75em * 12);
+    margin-right: -4px;
+    overflow: hidden;
+    text-indent: 0;
+    text-wrap-style: auto;
+  }
+  .slot::before {
+    content: '';
+    position: absolute;
+    inset: 2px 6px 2px 0;
+    border-radius: 5px;
+    background: rgba(255, 140, 198, 0.16);
+  }
+  .slot:hover::before {
+    background: rgba(255, 140, 198, 0.24);
+  }
+  .slot:focus-within::before {
+    background: rgba(255, 140, 198, 0.16);
+    box-shadow: inset 0 0 0 2px var(--slot);
+  }
+  .slot-text {
+    display: block;
+    min-width: 1.6em;
+    /* iOS textarea에는 없앨 수 없는 안쪽 여백이 있어 오른쪽을 조금 더 둠 */
+    padding: 0 calc(0.35em + 6px) 0 0.35em;
+    font-weight: 650;
+    color: transparent;
+  }
+  .slot-text::after {
+    content: '\200b';
+  }
+  .slot textarea {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0 0.35em;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-weight: 650;
+    letter-spacing: inherit;
+    word-break: inherit;
+    overflow-wrap: inherit;
+    white-space: pre-wrap;
+    color: var(--slot);
+    caret-color: #fff;
+    resize: none;
+    outline: none;
+    overflow: auto;
+    scrollbar-width: none;
+  }
+  .slot textarea::placeholder {
+    color: var(--slot);
+    opacity: 1;
+  }
+  .slot textarea:focus::placeholder {
+    opacity: 0.6;
+  }
+  .slot.filled textarea {
+    color: #fff;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 18px;
+    padding: 0 22px 22px;
+  }
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-width: 172px;
+    min-height: 52px;
+    padding: 0 22px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--accent);
+    color: #fff;
+    font: inherit;
+    font-size: 17px;
+    font-weight: 750;
+    cursor: pointer;
+  }
+  button:hover {
+    background: var(--accent-ink);
+  }
+  button.done {
+    background: #fff;
+    color: var(--ink);
+  }
+  button .i-done,
+  button.done .i-copy {
+    display: none;
+  }
+  button.done .i-done {
+    display: inline;
+  }
+  .status {
+    flex: 1 1 200px;
+    font-size: 16px;
+    line-height: 1.5;
+    color: #ffd9ec;
+  }
+  .manual {
+    display: block;
+    width: calc(100% - 44px);
+    height: 180px;
+    margin: 0 22px 22px;
+    padding: 12px;
+    border: 1px solid #5b4a57;
+    border-radius: 8px;
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+    font-size: 16px;
+  }
+  .manual[hidden] {
+    display: none;
+  }
+  .pane :focus-visible {
+    outline-color: var(--slot);
+  }
+  .slot textarea:focus-visible {
+    outline: none;
+  }
+
+  @media (max-width: 520px) {
+    button {
+      width: 100%;
+    }
+  }
+  @media (min-width: 900px) {
+    .prompt {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+      grid-template-rows: auto 1fr;
+      gap: 14px 56px;
+      padding: 56px 0 64px;
+    }
+    .pane {
+      grid-column: 2;
+      grid-row: 1 / 3;
+    }
+    .notes {
+      grid-column: 1;
+    }
+    pre {
+      padding: 30px 32px 24px;
+      font-size: 17px;
+    }
+    .actions {
+      padding: 0 32px 30px;
+    }
+    .manual {
+      width: calc(100% - 64px);
+      margin: 0 32px 30px;
+    }
+  }
+</style>
