@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import GroupNav from '../components/GroupNav.astro';
+import Header from '../components/Header.astro';
 import Prompt from '../components/Prompt.astro';
 import { groups } from '../data/prompts';
 
@@ -8,7 +8,7 @@ const starts = groups.map((_, i) => 1 + groups.slice(0, i).reduce((n, g) => n + 
 ---
 
 <Base title="망상적 프롬프트" description="목표는 크게 잡고, 결과는 꼼꼼하게 확인합니다. 그대로 복사해서 쓰는 한글 프롬프트 11개를 모았습니다.">
-  <GroupNav slot="nav" />
+  <Header slot="header" />
 
   <section class="hero wrap">
     <h1><span>망상적</span> 프롬프트</h1>

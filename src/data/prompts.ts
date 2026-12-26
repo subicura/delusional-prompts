@@ -10,7 +10,7 @@ export type Prompt = {
   original?: { text: string; by: Credit };
 };
 
-export type Group = { id: string; name: string; prompts: Prompt[] };
+export type Group = { id: string; name: string; short: string; prompts: Prompt[] };
 
 const delusional: Credit = {
   name: 'Lauren Tan (@poteto)',
@@ -23,6 +23,7 @@ export const groups: Group[] = [
   {
     id: 'push',
     name: '목표 크게 잡기',
+    short: '목표',
     prompts: [
       {
         slug: '100x-faster',
@@ -63,6 +64,7 @@ export const groups: Group[] = [
   {
     id: 'standard',
     name: '완성도 높이기',
+    short: '완성도',
     prompts: [
       {
         slug: 'linear-grade-ui',
@@ -88,6 +90,7 @@ export const groups: Group[] = [
   {
     id: 'explain',
     name: '자세히 설명하기',
+    short: '설명',
     prompts: [
       {
         slug: 'ask-me-first',
@@ -107,6 +110,7 @@ export const groups: Group[] = [
   {
     id: 'prove',
     name: '결과 확인하기',
+    short: '확인',
     prompts: [
       {
         slug: 'verify-against-spec',

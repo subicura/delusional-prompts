@@ -27,6 +27,7 @@ Node 24(`.tool-versions`).
 | `src/prompts/<slug>.txt` | 프롬프트 원문. 반말("~해 줘")로. `{ }` 안의 글자가 고칠 수 있는 자리가 됨 |
 | `src/data/prompts.ts` | 묶음, 이름, 쓸 때, 이유, 주의할 점, 출처(남의 글에서 가져온 것만). 문장은 존댓말로 |
 | `src/components/Prompt.astro` | 프롬프트 한 개. 자리 입력과 복사 |
+| `src/components/Header.astro` | 상단 메뉴와 GitHub 링크. 휴대폰에서는 묶음의 `short` 이름 |
 | `src/pages/index.astro` | 첫 화면, 목록, 묶음 |
 | `src/assets/font/` | 페이지에 나오는 글자만 담은 Pretendard(OFL). 없는 글자는 npm `pretendard`가 채움 |
 | `scripts/make-font.py` | 위 글꼴을 다시 만듦 |

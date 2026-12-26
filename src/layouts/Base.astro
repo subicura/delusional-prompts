@@ -48,7 +48,7 @@ const ogImage = new URL(url('/og.png'), Astro.site);
   </head>
   <body>
     <a class="skip" href="#main">본문으로 건너뛰기</a>
-    <slot name="nav" />
+    <slot name="header" />
     <main id="main" tabindex="-1">
       <slot />
     </main>
